@@ -140,6 +140,13 @@ class TestParser(unittest.TestCase):
                 expected = expected_results.get(key)
                 self.assertEqual(expected, result, '{}: {} != {} for {}'.format(key, expected, result, domain))
 
+    def test_ie_extra_fields(self):
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "samples", "whois", "google.ie"), encoding="utf-8") as fp:
+            w = WhoisEntry.load("google.ie", fp.read())
+        self.assertEqual(w.name, "Google LLC")
+        self.assertEqual(w.dnssec, "unsigned")
+        self.assertEqual(w.whois_server, "whois.weare.ie")
+
     def test_ca_parse(self):
         data = """
         Domain name:           testdomain.ca
@@ -446,6 +453,11 @@ DNSSEC: signedDelegation
             "registrar_contact": "abuse@blacknight.com",
             "status": "ok https://icann.org/epp#ok",
             "tech_id": "3159-IEDR",
+            "updated_date": datetime.datetime(2020, 11, 15, 17, 55, 24, tzinfo=utc),
+            "registrar_url": "https://www.blacknight.com",
+            "whois_server": "whois.weare.ie",
+            "name": "RTE Commercial Enterprises Limited",
+            "dnssec": "signedDelegation",
         }
         self._parse_and_compare("rte.ie", data, expected_results)
 
