@@ -26,6 +26,14 @@ class TestExtractDomain(unittest.TestCase):
         domain = "россия.рф"
         self.assertEqual(domain, extract_domain(url))
 
+    def test_port_query_fragment_and_trailing_dot(self):
+        self.assertEqual("google.com", extract_domain("http://www.google.com:8080/path"))
+        self.assertEqual("google.co.uk", extract_domain("http://www.google.co.uk:443/"))
+        self.assertEqual("google.com", extract_domain("google.com?x=1"))
+        self.assertEqual("google.com", extract_domain("google.com#frag"))
+        self.assertEqual("google.com", extract_domain("www.google.com."))
+        self.assertEqual("google.com", extract_domain("https://user:pass@www.google.com/"))
+
     def test_ipv6(self):
         """Verify that ipv6 addresses work"""
         url = "2607:f8b0:4006:802::200e"
