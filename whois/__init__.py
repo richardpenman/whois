@@ -123,10 +123,15 @@ def extract_domain(url: str) -> str:
             os.getcwd(), os.path.dirname(__file__), "data", "public_suffix_list.dat"
         )
         with open(tlds_path, encoding="utf-8") as tlds_fp:
+            icann, _, private = tlds_fp.read().partition("// ===BEGIN PRIVATE DOMAINS===")
             suffixes = set(
                 line.encode("utf-8")
-                for line in tlds_fp.read().splitlines()
+                for line in icann.splitlines()
                 if line and not line.startswith("//")
+            ) | set(
+                line.encode("utf-8")
+                for line in private.splitlines()
+                if line and not line.startswith(("//", "*"))
             )
 
     if not isinstance(url, str):
@@ -144,9 +149,15 @@ def extract_domain(url: str) -> str:
     domain = b""
     split_url = url.split(".")
     for section in reversed(split_url):
+        parent = domain
         if domain:
             domain = b"." + domain
         domain = section.encode("utf-8") + domain
+        if b"*." + domain in suffixes:
+            continue
+        if b"*." + parent in suffixes and b"!" + domain not in suffixes:
+            # "*.np" makes com.np a suffix, "!www.ck" is an exception to "*.ck"
+            continue
         if domain not in suffixes:
             if b"." not in domain and len(split_url) >= 2:
                 # If this is the first section and there wasn't a match, try to
