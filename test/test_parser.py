@@ -536,6 +536,73 @@ Hostname:             p.nic.dk
         }
         self._parse_and_compare("dk-hostmaster.dk", data, expected_results)
 
+    def test_tr_trabis_parse(self):
+        # Layout of whois.trabis.gov.tr, the .tr server listed by IANA since 2025
+        data = (
+            "** Domain Name: turkcell.com.tr\n"
+            "Domain Status: Active\n"
+            "Frozen Status: -\n"
+            "Transfer Status: The domain is LOCKED to transfer.\n"
+            "\n"
+            "** Registrant:\n"
+            "Turkcell Iletisim Hizmetleri A.S.\n"
+            "Hidden upon user request\n"
+            "Hidden upon user request\n"
+            "\n"
+            "\n"
+            "** Registrar:\n"
+            "NIC Handle\t\t: ogv40\n"
+            "Organization Name\t: ODTU GELISTIRME VAKFI BILGI TEKNOLOJILERI SAN. VE TIC. A.S.\n"
+            "Address\t\t\t: Mustafa Kemal Mahallesi Dumlupinar Bulvari\n"
+            "Phone\t\t\t: 90-312-9881106-\n"
+            "Fax\t\t\t: - \n"
+            "\n"
+            "\n"
+            "** Domain Servers:\n"
+            "ns1.turkcell.com.tr 86.108.165.11\n"
+            "ns2.turkcell.com.tr 86.108.165.12\n"
+            "\n"
+            "\n"
+            "** Additional Info:\n"
+            "Created on..............: 1996-Nov-10.\n"
+            "Expires on..............: 2027-Nov-09.\n"
+            "\n"
+            "\n"
+            "** Whois Server:\n"
+            "Last Update Time: 2026-12-26T16:46:26+03:00\n"
+        )
+        w = WhoisEntry.load("turkcell.com.tr", data)
+        self.assertEqual(w["domain_name"], "turkcell.com.tr")
+        self.assertEqual(w["status"], "Active")
+        self.assertEqual(w["transfer_status"], "The domain is LOCKED to transfer.")
+        self.assertEqual(w["registrant_name"], "Turkcell Iletisim Hizmetleri A.S.")
+        self.assertEqual(
+            w["registrar"],
+            "ODTU GELISTIRME VAKFI BILGI TEKNOLOJILERI SAN. VE TIC. A.S.",
+        )
+        self.assertEqual(
+            w["name_servers"], ["ns1.turkcell.com.tr", "ns2.turkcell.com.tr"]
+        )
+        tz = datetime.timezone.utc
+        self.assertEqual(w["creation_date"], datetime.datetime(1996, 11, 10, tzinfo=tz))
+        self.assertEqual(w["expiration_date"], datetime.datetime(2027, 11, 9, tzinfo=tz))
+
+    def test_tr_nic_tr_parse(self):
+        # Older whois.nic.tr layout: indented registrant block, contact sections
+        with open(
+            os.path.join(os.path.dirname(os.path.abspath(__file__)), "samples", "whois", "google.com.tr"),
+            encoding="utf-8",
+        ) as f:
+            w = WhoisEntry.load("google.com.tr", f.read())
+        self.assertEqual(w["registrant_name"], "Google LLC")
+        self.assertEqual(w["admin"], "mi154-metu")
+        self.assertEqual(
+            w["name_servers"],
+            ["ns1.google.com", "ns2.google.com", "ns3.google.com", "ns4.google.com"],
+        )
+        self.assertIsNone(w["status"])
+        self.assertIsNone(w["registrar"])
+
     def _parse_and_compare(
         self, domain_name, data, expected_results, whois_entry=WhoisEntry
     ):
