@@ -513,9 +513,10 @@ class WhoisSG(WhoisEntry):
         ).search(text)
         if techmatch:
             for line in techmatch.groups()[0].strip().splitlines():
-                self[
-                    "technical_contact_" + line.split(":")[0].strip().lower()
-                ] = line.split(":")[1].strip()
+                if ":" not in line:
+                    continue
+                field, value = line.split(":", 1)
+                self["technical_contact_" + field.strip().lower()] = value.strip()
 
 
 class WhoisPe(WhoisEntry):

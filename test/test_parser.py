@@ -11,6 +11,7 @@ from dateutil.tz import tzoffset
 from whois.exceptions import WhoisUnknownDateFormatError
 from whois.parser import (
     WhoisCa,
+    WhoisSG,
     WhoisEntry,
     cast_date,
     datetime_parse,
@@ -32,6 +33,23 @@ class TestParser(unittest.TestCase):
         w = WhoisEntry.load("urlowl.com", data)
         expires = w.expiration_date.strftime("%Y-%m-%d")
         self.assertEqual(expires, "2018-02-21")
+
+    def test_sg_technical_contact_with_colons_and_blank_lines(self):
+        data = (
+            "Domain name: example.sg\n"
+            "Technical Contact:\n"
+            "    Name: John Tan\n"
+            "\n"
+            "    Address: Block 1: #02-03, Singapore\n"
+            "Name Servers:\n"
+            "    ns1.example.sg\n"
+            "DNSSEC: unsigned\n"
+        )
+        w = WhoisSG("example.sg", data)
+        self.assertEqual(w["technical_contact_name"], "John Tan")
+        self.assertEqual(
+            w["technical_contact_address"], "Block 1: #02-03, Singapore"
+        )
 
     def test_cast_date(self):
         dates = [
