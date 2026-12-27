@@ -88,7 +88,7 @@ class NICClient:
     ONLINE_HOST = "whois.nic.online"
     OOO_HOST = "whois.nic.ooo"
     PAGE_HOST = "whois.nic.page"
-    PANDIHOST = "whois.pandi.or.id"
+    PANDIHOST = "whois.id"
     PE_HOST = "kero.yachay.pe"
     PNICHOST = "whois.apnic.net"
     QNICHOST_TAIL = ".whois-servers.net"
@@ -323,9 +323,9 @@ class NICClient:
         domain = domain.encode("idna").decode("utf-8")
         if domain.endswith("-NORID"):
             return NICClient.NORIDHOST
-        if domain.endswith("id"):
+        if domain.endswith(".id"):
             return NICClient.PANDIHOST
-        if domain.endswith("hr"):
+        if domain.endswith(".hr"):
             return NICClient.HR_HOST
         if domain.endswith(".pp.ua"):
             return NICClient.PPUA_HOST
@@ -427,8 +427,6 @@ class NICClient:
         elif tld == "рус" or tld == "xn--p1acf":
             return NICClient.RU_HOST
         elif tld == "direct":
-            return NICClient.IDS_HOST
-        elif tld == "group":
             return NICClient.IDS_HOST
         elif tld == "immo":
             return NICClient.IDS_HOST
