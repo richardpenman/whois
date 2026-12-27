@@ -11,6 +11,7 @@ from dateutil.tz import tzoffset
 from whois.exceptions import WhoisUnknownDateFormatError
 from whois.parser import (
     WhoisCa,
+    WhoisSG,
     WhoisEntry,
     cast_date,
     datetime_parse,
@@ -32,6 +33,23 @@ class TestParser(unittest.TestCase):
         w = WhoisEntry.load("urlowl.com", data)
         expires = w.expiration_date.strftime("%Y-%m-%d")
         self.assertEqual(expires, "2018-02-21")
+
+    def test_sg_technical_contact_with_colons_and_blank_lines(self):
+        data = (
+            "Domain name: example.sg\n"
+            "Technical Contact:\n"
+            "    Name: John Tan\n"
+            "\n"
+            "    Address: Block 1: #02-03, Singapore\n"
+            "Name Servers:\n"
+            "    ns1.example.sg\n"
+            "DNSSEC: unsigned\n"
+        )
+        w = WhoisSG("example.sg", data)
+        self.assertEqual(w["technical_contact_name"], "John Tan")
+        self.assertEqual(
+            w["technical_contact_address"], "Block 1: #02-03, Singapore"
+        )
 
     def test_cast_date(self):
         dates = [
@@ -602,6 +620,21 @@ Hostname:             p.nic.dk
         )
         self.assertIsNone(w["status"])
         self.assertIsNone(w["registrar"])
+
+    def test_de_name_servers_without_glue_addresses(self):
+        data = """
+Domain: heise.de
+Nserver: ns2.pop-hannover.net
+Nserver: ns.heise.de 193.99.145.37 2a00:e68:14:800:0:0:0:d1ce
+Nserver: ns.plusline.de
+Status: connect
+Changed: 2018-12-17T17:11:43+01:00
+        """
+        results = WhoisEntry.load("heise.de", data)
+        self.assertEqual(
+            results["name_servers"],
+            ["ns2.pop-hannover.net", "ns.heise.de", "ns.plusline.de"],
+        )
 
     def _parse_and_compare(
         self, domain_name, data, expected_results, whois_entry=WhoisEntry

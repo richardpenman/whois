@@ -513,9 +513,10 @@ class WhoisSG(WhoisEntry):
         ).search(text)
         if techmatch:
             for line in techmatch.groups()[0].strip().splitlines():
-                self[
-                    "technical_contact_" + line.split(":")[0].strip().lower()
-                ] = line.split(":")[1].strip()
+                if ":" not in line:
+                    continue
+                field, value = line.split(":", 1)
+                self["technical_contact_" + field.strip().lower()] = value.strip()
 
 
 class WhoisPe(WhoisEntry):
@@ -1390,7 +1391,7 @@ class WhoisDe(WhoisEntry):
         "country_code": r"CountryCode: *(.+)",
         "phone": r"Phone: *(.+)",
         "fax": r"Fax: *(.+)",
-        "name_servers": r"Nserver: *(.+)",  # list of name servers
+        "name_servers": r"Nserver: *(\S+)",  # list of name servers
         "emails": EMAIL_REGEX,  # list of email addresses
         "created": r"created: *(.+)",
     }

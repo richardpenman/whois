@@ -53,3 +53,11 @@ class TestExtractDomain(unittest.TestCase):
         url = "google.co.za"
         domain = url
         self.assertEqual(domain, extract_domain(url))
+
+    def test_wildcard_suffixes(self):
+        """Verify that rules such as *.np and !www.ck in the suffix list are used"""
+        self.assertEqual("example.com.np", extract_domain("https://www.example.com.np/"))
+        self.assertEqual("example.com.bd", extract_domain("example.com.bd"))
+        self.assertEqual("www.ck", extract_domain("www.ck"))
+        self.assertEqual("example.x.kawasaki.jp", extract_domain("www.example.x.kawasaki.jp"))
+        self.assertEqual("city.kawasaki.jp", extract_domain("www.city.kawasaki.jp"))
