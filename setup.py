@@ -29,8 +29,6 @@ setuptools.setup(
     packages=["whois"],
     package_dir={"whois": "whois"},
     install_requires=["python-dateutil"],
-    test_suite="nose.collector",
-    tests_require=["nose", "simplejson"],
     include_package_data=True,
     zip_safe=False,
 )
