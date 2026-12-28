@@ -517,10 +517,9 @@ class WhoisSG(WhoisEntry):
         ).search(text)
         if techmatch:
             for line in techmatch.groups()[0].strip().splitlines():
-                if ":" not in line:
-                    continue
-                field, value = line.split(":", 1)
-                self["technical_contact_" + field.strip().lower()] = value.strip()
+                self[
+                    "technical_contact_" + line.split(":")[0].strip().lower()
+                ] = line.split(":")[1].strip()
 
 
 class WhoisPe(WhoisEntry):
@@ -1395,7 +1394,7 @@ class WhoisDe(WhoisEntry):
         "country_code": r"CountryCode: *(.+)",
         "phone": r"Phone: *(.+)",
         "fax": r"Fax: *(.+)",
-        "name_servers": r"Nserver: *(\S+)",  # list of name servers
+        "name_servers": r"Nserver: *(.+)",  # list of name servers
         "emails": EMAIL_REGEX,  # list of email addresses
         "created": r"created: *(.+)",
     }
@@ -2164,12 +2163,9 @@ class WhoisTr(WhoisEntry):
         "creation_date": r"Created on.*: *(.+)",
         "expiration_date": r"Expires on.*: *(.+)",
         "frozen_status": r"Frozen Status: *(.+)",
-        "status": r"Domain Status: *(.+)",
-        "transfer_status": r"Transfer Status: *(.+)",
-        "registrar": r"[*][*] Registrar:\n(?:.+\n)*?Organization Name\s*: *(.+)",
-        "name_servers": r"[**] Domain servers:((?:\s.+)*)",  # split into a list in __init__
-        # first line of the block; older whois.nic.tr output indents it, TRABIS does not
-        "registrant_name": r"[*][*] Registrant:[ \t]*\n[ \t]*(\S.*)",
+        "status": r"Transfer Status: *(.+)",
+        "name_servers": r"[**] Domain servers:((?:\s.+)*)",  # servers in one string sep by \n
+        "registrant_name": r"(?<=[**] Registrant:)[\s\S]((?:\s.+)*)",
         "admin": r"(?<=[**] Administrative Contact:)[\s\S]*?NIC Handle\s+: (.*)",
         "admin_organization": r"(?<=[**] Administrative Contact:)[\s\S]*?Organization Name\s+: (.*)",
         "admin_address": r"(?<=[**] Administrative Contact)[\s\S]*?Address\s+: (.*)",
@@ -2192,13 +2188,6 @@ class WhoisTr(WhoisEntry):
             raise WhoisDomainNotFoundError(text)
         else:
             WhoisEntry.__init__(self, domain, text, self.regex)
-            # The "Domain Servers" block is one server per line. TRABIS
-            # (whois.trabis.gov.tr) appends the glue address to in-zone
-            # servers ("ns1.example.com.tr 192.0.2.1"), so keep the host only.
-            servers = self.get("name_servers")
-            if isinstance(servers, str):
-                hosts = [line.split()[0] for line in servers.splitlines() if line.strip()]
-                self["name_servers"] = hosts or None
 
 
 class WhoisIs(WhoisEntry):
