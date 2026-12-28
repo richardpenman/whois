@@ -1037,5 +1037,12 @@ compilation, repackaging, dissemination or other use of this Data is prohibited.
         self.assertIsInstance(results["admin_name"], str)
 
 
+    def test_load_normalizes_domain_case_and_trailing_dot(self):
+        data = "Domain Name: example.sg\n"
+        for domain in ("example.sg", "EXAMPLE.SG", "Example.Sg", "example.sg."):
+            entry = WhoisEntry.load(domain, data)
+            self.assertIsInstance(entry, WhoisSG, domain)
+
+
 if __name__ == "__main__":
     unittest.main()

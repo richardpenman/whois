@@ -228,6 +228,10 @@ class WhoisEntry(dict):
         if text.strip() == "No whois server is known for this kind of object.":
             raise WhoisDomainNotFoundError(text)
 
+        # Domain names are case-insensitive and may carry a trailing
+        # root dot; normalize so TLD routing below still matches.
+        domain = domain.strip().lower().rstrip(".")
+
         if domain.endswith(".com"):
             return WhoisCom(domain, text)
         elif domain.endswith(".net"):
