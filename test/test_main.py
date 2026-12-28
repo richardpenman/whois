@@ -26,6 +26,10 @@ class TestExtractDomain(unittest.TestCase):
         domain = "россия.рф"
         self.assertEqual(domain, extract_domain(url))
 
+    def test_protocol_relative_and_whitespace(self):
+        self.assertEqual("google.com", extract_domain("//www.google.com/path"))
+        self.assertEqual("google.com", extract_domain("  www.google.com  "))
+
     def test_ipv6(self):
         """Verify that ipv6 addresses work"""
         url = "2607:f8b0:4006:802::200e"

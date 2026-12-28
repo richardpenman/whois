@@ -131,7 +131,8 @@ def extract_domain(url: str) -> str:
 
     if not isinstance(url, str):
         url = url.decode("utf-8")
-    url = re.sub("^.*://", "", url)
+    url = re.sub("^.*://", "", url.strip())
+    url = url.lstrip("/")
     url = url.split("/")[0].lower()
 
     # find the longest suffix match
