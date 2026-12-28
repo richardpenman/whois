@@ -111,6 +111,8 @@ def extract_domain(url: str) -> str:
     >>> logger.info(extract_domain('172.217.3.110'))
     1e100.net
     """
+    if not isinstance(url, str):
+        url = url.decode("utf-8")
     if IPV4_OR_V6.match(url):
         # this is an IP address
         return socket.gethostbyaddr(url)[0]
@@ -129,8 +131,6 @@ def extract_domain(url: str) -> str:
                 if line and not line.startswith("//")
             )
 
-    if not isinstance(url, str):
-        url = url.decode("utf-8")
     url = re.sub("^.*://", "", url)
     url = url.split("/")[0].lower()
 
