@@ -164,6 +164,9 @@ class TestParser(unittest.TestCase):
         self.assertEqual(w.name, "Google LLC")
         self.assertEqual(w.dnssec, "unsigned")
         self.assertEqual(w.whois_server, "whois.weare.ie")
+        self.assertEqual(w.domain_id, "762999-IEDR")
+        self.assertEqual(w.registrant_id, "379250-IEDR")
+        self.assertEqual(w.registrar_phone, "+1.2086851865")
 
     def test_ca_parse(self):
         data = """
@@ -476,6 +479,11 @@ DNSSEC: signedDelegation
             "whois_server": "whois.weare.ie",
             "name": "RTE Commercial Enterprises Limited",
             "dnssec": "signedDelegation",
+            "domain_id": "672279-IEDR",
+            "registrant_id": "354955-IEDR",
+            "billing_id": "REDACTED FOR PRIVACY",
+            "registrar_id": "not applicable",
+            "registrar_phone": "+353.599183072",
         }
         self._parse_and_compare("rte.ie", data, expected_results)
 
