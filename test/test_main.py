@@ -26,6 +26,14 @@ class TestExtractDomain(unittest.TestCase):
         domain = "россия.рф"
         self.assertEqual(domain, extract_domain(url))
 
+    def test_port_query_fragment_and_trailing_dot(self):
+        self.assertEqual("google.com", extract_domain("http://www.google.com:8080/path"))
+        self.assertEqual("google.co.uk", extract_domain("http://www.google.co.uk:443/"))
+        self.assertEqual("google.com", extract_domain("google.com?x=1"))
+        self.assertEqual("google.com", extract_domain("google.com#frag"))
+        self.assertEqual("google.com", extract_domain("www.google.com."))
+        self.assertEqual("google.com", extract_domain("https://user:pass@www.google.com/"))
+
     def test_bytes_input(self):
         self.assertEqual("google.com", extract_domain(b"www.google.com"))
         self.assertEqual("google.com", extract_domain(b"http://www.google.com/path"))
@@ -49,3 +57,11 @@ class TestExtractDomain(unittest.TestCase):
         url = "google.co.za"
         domain = url
         self.assertEqual(domain, extract_domain(url))
+
+    def test_wildcard_suffixes(self):
+        """Verify that rules such as *.np and !www.ck in the suffix list are used"""
+        self.assertEqual("example.com.np", extract_domain("https://www.example.com.np/"))
+        self.assertEqual("example.com.bd", extract_domain("example.com.bd"))
+        self.assertEqual("www.ck", extract_domain("www.ck"))
+        self.assertEqual("example.x.kawasaki.jp", extract_domain("www.example.x.kawasaki.jp"))
+        self.assertEqual("city.kawasaki.jp", extract_domain("www.city.kawasaki.jp"))
