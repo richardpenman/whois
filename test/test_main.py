@@ -69,3 +69,6 @@ class TestExtractDomain(unittest.TestCase):
     def test_bytes_input(self):
         self.assertEqual("google.com", extract_domain(b"www.google.com"))
         self.assertEqual("google.com", extract_domain(b"http://www.google.com/path"))
+
+    def test_url_in_query_does_not_replace_host(self):
+        self.assertEqual("google.com", extract_domain("https://www.google.com/redirect?url=https://example.com"))

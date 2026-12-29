@@ -138,7 +138,7 @@ def extract_domain(url: str) -> str:
                 if line and not line.startswith(("//", "*"))
             )
 
-    url = re.sub("^.*://", "", url)
+    url = re.sub(r"^[a-zA-Z][a-zA-Z0-9+.-]*://", "", url)
     url = url.lstrip("/")
     url = re.split(r"[/?#]", url, maxsplit=1)[0].lower()
     url = url.rsplit("@", 1)[-1]
