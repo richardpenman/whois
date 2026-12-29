@@ -136,7 +136,7 @@ def extract_domain(url: str) -> str:
 
     if not isinstance(url, str):
         url = url.decode("utf-8")
-    url = re.sub("^.*://", "", url)
+    url = re.sub(r"^[a-zA-Z][a-zA-Z0-9+.-]*://", "", url)
     url = re.split(r"[/?#]", url, maxsplit=1)[0].lower()
     url = url.rsplit("@", 1)[-1]
     if url.startswith("["):

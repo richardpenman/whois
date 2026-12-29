@@ -16,6 +16,12 @@ class TestExtractDomain(unittest.TestCase):
         domain = "google.com"
         self.assertEqual(domain, extract_domain(url))
 
+    def test_url_in_query_does_not_replace_host(self):
+        self.assertEqual(
+            extract_domain("https://www.google.com/redirect?url=https://example.com"),
+            "google.com",
+        )
+
     def test_simple_unicode_domain(self):
         url = "http://нарояци.com/"
         domain = "нарояци.com"
