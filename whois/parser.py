@@ -2407,6 +2407,7 @@ class WhoisIe(WhoisEntry):
 
     regex: dict[str, str] = {
         "domain_name": r"Domain Name: *(.+)",
+        "domain_id": r"Registry Domain ID: *(.+)",
         "creation_date": r"Creation Date: *(.+)",
         "updated_date": r"Updated Date: *(.+)",
         "expiration_date": r"Registry Expiry Date: *(.+)",
@@ -2414,12 +2415,16 @@ class WhoisIe(WhoisEntry):
         "status": r"Domain status: *(.+)",
         "registrar_url": r"Registrar URL: *(.+)",
         "whois_server": r"Registrar WHOIS Server: *(.+)",
+        "registrant_id": r"Registry Registrant ID: *(.+)",
         "name": r"Registrant Name: *(.+)",
         "dnssec": r"DNSSEC: *(.+)",
         "admin_id": r"Registry Admin ID: *(.+)",
         "tech_id": r"Registry Tech ID: *(.+)",
+        "billing_id": r"Registry Billing ID: *(.+)",
         "registrar": r"Registrar: *(.+)",
+        "registrar_id": r"Registrar IANA ID: *(.+)",
         "registrar_contact": r"Registrar Abuse Contact Email: *(.+)",
+        "registrar_phone": r"Registrar Abuse Contact Phone: *(.+)",
     }
 
     def __init__(self, domain: str, text: str):
