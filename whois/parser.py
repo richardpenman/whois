@@ -131,6 +131,7 @@ class WhoisEntry(dict):
         "emails": EMAIL_REGEX,  # list of email s
         "dnssec": r"dnssec: *([\S]+)",
         "name": r"Registrant Name: *(.+)",
+        "registrant_name": r"Registrant Name: *(.+)",
         "org": r"Registrant\s*Organization: *(.+)",
         "address": r"Registrant Street: *(.+)",
         "city": r"Registrant City: *(.+)",
@@ -1084,6 +1085,7 @@ class WhoisFi(WhoisEntry):
     regex: dict[str, str] = {
         "domain_name": r"domain\.*: *([\S]+)",
         "name": r"Holder\s*name\.*: (.+)",
+        "registrant_name": r"Holder\s*name\.*: (.+)",
         "address": r"[Holder\w\W]address\.*: (.+)",
         "phone": r"Holder[\s\w\W]+phone\.*: (.+)",
         "email": r"holder email\.*: *([\S]+)",
@@ -1188,6 +1190,7 @@ class WhoisRs(WhoisEntry):
         "expiration_date": r"Expiration date: *(.+)",
         "registrar": r"Registrar: *(.+)",
         "name": r"Registrant: *(.+)",
+        "registrant_name": r"Registrant: *(.+)",
         "address": r"Registrant: *.+\nAddress: *(.+)",
         "admin_name": r"Administrative contact: *(.+)",
         "admin_address": r"Administrative contact: *.+\nAddress: *(.+)",
@@ -1471,6 +1474,7 @@ class WhoisInfo(WhoisEntry):
         "status": r"Status: *(.+)",  # list of statuses
         "emails": EMAIL_REGEX,  # list of email addresses
         "name": r"Registrant Name: *(.+)",
+        "registrant_name": r"Registrant Name: *(.+)",
         "org": r"Registrant Organization: *(.+)",
         "address": r"Registrant Street: *(.+)",
         "city": r"Registrant City: *(.+)",
@@ -2417,6 +2421,7 @@ class WhoisIe(WhoisEntry):
         "whois_server": r"Registrar WHOIS Server: *(.+)",
         "registrant_id": r"Registry Registrant ID: *(.+)",
         "name": r"Registrant Name: *(.+)",
+        "registrant_name": r"Registrant Name: *(.+)",
         "dnssec": r"DNSSEC: *(.+)",
         "admin_id": r"Registry Admin ID: *(.+)",
         "tech_id": r"Registry Tech ID: *(.+)",
@@ -2448,6 +2453,7 @@ class WhoisNz(WhoisEntry):
         "status": r"(?:Domain Status|status):\s*([^\n\r]+)",  # list of statuses
         "emails": EMAIL_REGEX,  # list of email s
         "name": r"registrant_contact_name:\s*([^\n\r]+)",
+        "registrant_name": r"registrant_contact_name:\s*([^\n\r]+)",
         "address": r"registrant_contact_address\d*:\s*([^\n\r]+)",
         "city": r"registrant_contact_city:\s*([^\n\r]+)",
         "registrant_postal_code": r"registrant_contact_postalcode:\s*([^\n\r]+)",
@@ -2901,6 +2907,7 @@ class WhoisCn(WhoisEntry):
         "emails": EMAIL_REGEX,  # list of email s
         "dnssec": r"dnssec: *([\S]+)",
         "name": r"Registrant: *(.+)",
+        "registrant_name": r"Registrant: *(.+)",
     }
 
     def __init__(self, domain: str, text: str):
@@ -2927,6 +2934,7 @@ class WhoisApp(WhoisEntry):
         "registrant_phone": r"Registrant Phone: *(.+)",  # registrant phone
         "dnssec": r"dnssec: *([\S]+)",
         "name": r"Registrant Name: *(.+)",
+        "registrant_name": r"Registrant Name: *(.+)",
         "org": r"Registrant\s*Organization: *(.+)",
         "address": r"Registrant Street: *(.+)",
         "city": r"Registrant City: *(.+)",
@@ -2959,6 +2967,7 @@ class WhoisMoney(WhoisEntry):
         "registrant_phone": r"Registrant Phone: *(.+)",
         "dnssec": r"DNSSEC: *(.+)",
         "name": r"Registrant Name: *(.+)",
+        "registrant_name": r"Registrant Name: *(.+)",
         "org": r"Registrant Organization: *(.+)",
         "address": r"Registrant Street: *(.+)",
         "city": r"Registrant City: *(.+)",
@@ -3557,6 +3566,7 @@ class WhoisSite(WhoisEntry):
         "emails": EMAIL_REGEX,  # list of email s
         "dnssec": r"DNSSEC: *([\S]+)",
         "name": r"Registrant Name: *(.+)",
+        "registrant_name": r"Registrant Name: *(.+)",
         "org": r"Registrant\s*Organization: *(.+)",
         "address": r"Registrant Street: *(.+)",
         "city": r"Registrant City: *(.+)",
@@ -3587,6 +3597,7 @@ class WhoisDesign(WhoisEntry):
         "emails": EMAIL_REGEX,  # list of email s
         "dnssec": r"DNSSEC: *([\S]+)",
         "name": r"Registrant Name: *(.+)",
+        "registrant_name": r"Registrant Name: *(.+)",
         "phone": r"Registrant Phone: *(.+)",
         "org": r"Registrant\s*Organization: *(.+)",
         "address": r"Registrant Street: *(.+)",
