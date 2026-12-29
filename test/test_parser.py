@@ -189,6 +189,44 @@ class TestParser(unittest.TestCase):
                 self.assertEqual(entry["registrant_name"], expected_name)
                 self.assertEqual(entry["registrant_name"], entry["name"])
 
+    def test_phone_alias(self):
+        bz_data = "Admin Phone: +1.2025550102\nTech Phone: +1.2025550103\n"
+        bz_expected = {"admin_phone": "+1.2025550102", "tech_phone": "+1.2025550103"}
+        cases = (
+            (
+                "example.biz",
+                "Registrant Phone: +1.2025550101\n"
+                "Admin Phone: +1.2025550102\n"
+                "Tech Phone: +1.2025550103\n",
+                {
+                    "registrant_phone": "+1.2025550101",
+                    "admin_phone": "+1.2025550102",
+                    "tech_phone": "+1.2025550103",
+                },
+            ),
+            (
+                "example.do",
+                "Registrant Phone: +1.8095550101\n"
+                "Admin Phone: +1.8095550102\n"
+                "Tech Phone: +1.8095550103\n"
+                "Billing Phone: +1.8095550104\n",
+                {
+                    "registrant_phone": "+1.8095550101",
+                    "admin_phone": "+1.8095550102",
+                    "tech_phone": "+1.8095550103",
+                    "billing_phone": "+1.8095550104",
+                },
+            ),
+            ("example.bz", bz_data, bz_expected),
+            ("example.studio", bz_data, bz_expected),
+        )
+        for domain, data, expected in cases:
+            entry = WhoisEntry.load(domain, data)
+            for key, value in expected.items():
+                with self.subTest(domain=domain, key=key):
+                    self.assertEqual(entry[key], value)
+                    self.assertEqual(entry[key], entry[key + "_number"])
+
     def test_ca_parse(self):
         data = """
         Domain name:           testdomain.ca
