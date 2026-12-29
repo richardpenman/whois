@@ -61,3 +61,11 @@ class TestExtractDomain(unittest.TestCase):
         self.assertEqual("www.ck", extract_domain("www.ck"))
         self.assertEqual("example.x.kawasaki.jp", extract_domain("www.example.x.kawasaki.jp"))
         self.assertEqual("city.kawasaki.jp", extract_domain("www.city.kawasaki.jp"))
+
+    def test_protocol_relative_and_whitespace(self):
+        self.assertEqual("google.com", extract_domain("//www.google.com/path"))
+        self.assertEqual("google.com", extract_domain("  www.google.com  "))
+
+    def test_bytes_input(self):
+        self.assertEqual("google.com", extract_domain(b"www.google.com"))
+        self.assertEqual("google.com", extract_domain(b"http://www.google.com/path"))
