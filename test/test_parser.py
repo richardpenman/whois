@@ -403,6 +403,24 @@ DNSSEC: unsigned
         }
         self._parse_and_compare("google.ai", data, expected_results)
 
+    def test_ai_empty_state_fields(self):
+        sample_path = os.path.join(
+            os.path.dirname(os.path.abspath(__file__)), "samples", "whois", "google.ai"
+        )
+        with open(sample_path, encoding="utf-8") as f:
+            data = f.read()
+
+        data = data.replace("Registrant State/Province: CA\n", "Registrant State/Province: \n")
+        data = data.replace("Admin State/Province: CA\n", "Admin State/Province:\n")
+        data = data.replace("Tech State/Province: CA\n", "Tech State/Province:\r\n")
+
+        w = WhoisEntry.load("google.ai", data)
+        for contact in ("registrant", "admin", "tech"):
+            with self.subTest(contact=contact):
+                self.assertIsNone(w[f"{contact}_state"])
+                self.assertEqual(w[f"{contact}_postal_code"], "94043")
+                self.assertEqual(w[f"{contact}_city"], "Mountain View")
+
     def test_cn_parse(self):
         data = """
             Domain Name: cnnic.com.cn
