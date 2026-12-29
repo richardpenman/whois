@@ -168,6 +168,27 @@ class TestParser(unittest.TestCase):
         self.assertEqual(w.registrant_id, "379250-IEDR")
         self.assertEqual(w.registrar_phone, "+1.2086851865")
 
+    def test_registrant_name_alias(self):
+        cases = (
+            ("example.test", "Registrant Name"),
+            ("example.fi", "Holder name"),
+            ("example.rs", "Registrant"),
+            ("example.info", "Registrant Name"),
+            ("example.ie", "Registrant Name"),
+            ("example.nz", "registrant_contact_name"),
+            ("example.cn", "Registrant"),
+            ("example.app", "Registrant Name"),
+            ("example.money", "Registrant Name"),
+            ("example.site", "Registrant Name"),
+            ("example.design", "Registrant Name"),
+        )
+        expected_name = "Example Registrant"
+        for domain, label in cases:
+            with self.subTest(domain=domain):
+                entry = WhoisEntry.load(domain, f"{label}: {expected_name}\n")
+                self.assertEqual(entry["registrant_name"], expected_name)
+                self.assertEqual(entry["registrant_name"], entry["name"])
+
     def test_ca_parse(self):
         data = """
         Domain name:           testdomain.ca
@@ -371,6 +392,7 @@ DNSSEC: unsigned
             "emails": "servicei@cnnic.cn",
             "expiration_date": datetime.datetime(2023, 8, 16, 16, 26, 39, tzinfo=utc),
             "name": "中国互联网络信息中心",
+            "registrant_name": "中国互联网络信息中心",
             "name_servers": [
                 "a.cnnic.cn",
                 "b.cnnic.cn",
@@ -478,6 +500,7 @@ DNSSEC: signedDelegation
             "registrar_url": "https://www.blacknight.com",
             "whois_server": "whois.weare.ie",
             "name": "RTE Commercial Enterprises Limited",
+            "registrant_name": "RTE Commercial Enterprises Limited",
             "dnssec": "signedDelegation",
             "domain_id": "672279-IEDR",
             "registrant_id": "354955-IEDR",
