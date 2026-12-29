@@ -69,3 +69,15 @@ class TestExtractDomain(unittest.TestCase):
     def test_bytes_input(self):
         self.assertEqual("google.com", extract_domain(b"www.google.com"))
         self.assertEqual("google.com", extract_domain(b"http://www.google.com/path"))
+
+    def test_url_in_query_does_not_replace_host(self):
+        self.assertEqual("google.com", extract_domain("https://www.google.com/redirect?url=https://example.com"))
+
+    def test_url_in_path_or_fragment_does_not_replace_host(self):
+        self.assertEqual("archive.org", extract_domain("https://web.archive.org/web/https://example.com/"))
+        self.assertEqual("google.com", extract_domain("https://google.com/#https://example.com"))
+
+    def test_nested_schemes(self):
+        self.assertEqual("google.com", extract_domain("view-source:https://www.google.com/"))
+        self.assertEqual("google.com", extract_domain("jdbc:postgresql://db.google.com:5432/x"))
+        self.assertEqual("google.com", extract_domain("http://http://google.com"))
