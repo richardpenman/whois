@@ -105,6 +105,7 @@ class TestParser(unittest.TestCase):
             "registrar_url",
             "creation_date",
             "status",
+            "administrative_contact_postal_address",
         ]
         total = 0
         whois_path = os.path.join(
@@ -157,6 +158,24 @@ class TestParser(unittest.TestCase):
                     result = str(result)
                 expected = expected_results.get(key)
                 self.assertEqual(expected, result, '{}: {} != {} for {}'.format(key, expected, result, domain))
+
+    def test_jp_empty_postal_fields_and_repeated_contacts(self):
+        data = (
+            "[Domain Name] EXAMPLE.JP\r\n"
+            "Contact Information:\r\n"
+            "[Name] Example Organization\r\n"
+            "[Email] first@example.jp\r\n"
+            "[Email] second@example.jp\r\n"
+            "[Postal code] \t\r\n"
+            "[Postal Address] \t\r\n"
+            "[Phone] +1.2025550100\r\n"
+            "[Phone] +1.2025550101\r\n"
+        )
+        entry = WhoisEntry.load("example.jp", data)
+        self.assertIsNone(entry.administrative_contact_post_code)
+        self.assertIsNone(entry.administrative_contact_postal_address)
+        self.assertEqual(entry.administrative_contact_email, ["first@example.jp", "second@example.jp"])
+        self.assertEqual(entry.administrative_contact_phone, ["+1.2025550100", "+1.2025550101"])
 
     def test_ie_extra_fields(self):
         with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "samples", "whois", "google.ie"), encoding="utf-8") as fp:
