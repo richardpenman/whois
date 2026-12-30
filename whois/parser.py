@@ -453,6 +453,8 @@ class WhoisEntry(dict):
             return WhoisCm(domain, text)
         elif domain.endswith(".hu"):
             return WhoisHu(domain, text)
+        elif domain.endswith(".md"):
+            return WhoisMd(domain, text)
         elif domain.endswith(".xyz"):
             return WhoisXyz(domain, text)
         else:
@@ -3733,6 +3735,26 @@ class WhoisHu(WhoisEntry):
 
     def __init__(self, domain: str, text: str):
         if text.strip().endswith("No match"):
+            raise WhoisDomainNotFoundError(text)
+        else:
+            WhoisEntry.__init__(self, domain, text, self.regex)
+
+
+class WhoisMd(WhoisEntry):
+    """Whois parser for .md domains"""
+
+    regex: dict[str, str] = {
+        "domain_name": r"^Domain +name:[ \t]*(.+)",
+        "status": r"^Domain state:[ \t]*(.+)",
+        "registrar": r"^Registrar:[ \t]*(.+)",
+        "registrant_name": r"^Registrant:[ \t]*(.+)",
+        "creation_date": r"^Registered on:[ \t]*(.+)",
+        "expiration_date": r"^Expires on:[ \t]*(.+)",
+        "name_servers": r"^NameServer:[ \t]*(\S+)",
+    }
+
+    def __init__(self, domain: str, text: str):
+        if re.search(r"^No entries found\b", text, re.MULTILINE):
             raise WhoisDomainNotFoundError(text)
         else:
             WhoisEntry.__init__(self, domain, text, self.regex)

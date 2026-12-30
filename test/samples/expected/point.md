@@ -1,0 +1,1 @@
+{"domain_name": "point.md", "expiration_date": "2027-02-20 00:00:00+00:00", "updated_date": null, "registrar": "HOST.MD", "registrar_url": null, "creation_date": "2006-02-20 00:00:00+00:00", "status": "OK Delegated"}

@@ -5,10 +5,11 @@ import json
 import os
 import unittest
 from glob import glob
+from pathlib import Path
 
 from dateutil.tz import tzoffset
 
-from whois.exceptions import WhoisUnknownDateFormatError
+from whois.exceptions import WhoisDomainNotFoundError, WhoisUnknownDateFormatError
 from whois.parser import (
     WhoisCa,
     WhoisSG,
@@ -1148,6 +1149,35 @@ compilation, repackaging, dissemination or other use of this Data is prohibited.
         for domain in ("example.sg", "EXAMPLE.SG", "Example.Sg", "example.sg."):
             entry = WhoisEntry.load(domain, data)
             self.assertIsInstance(entry, WhoisSG, domain)
+
+    def test_md_sample_contacts_and_name_servers(self):
+        samples = Path(__file__).parent / "samples" / "whois"
+        point = WhoisEntry.load("point.md", (samples / "point.md").read_text(encoding="utf-8"))
+        self.assertIsNone(point.registrant_name)
+        self.assertEqual(point.name_servers, ["pdns03.domaincontrol.com", "pdns04.domaincontrol.com"])
+
+        moldcell = WhoisEntry.load("moldcell.md", (samples / "moldcell.md").read_text(encoding="utf-8"))
+        self.assertIsNone(moldcell.registrar)
+        self.assertEqual(moldcell.registrant_name, "MOLDCELL S.A.")
+        self.assertEqual(moldcell.name_servers, ["ns1.moldcell.md", "ns2.moldcell.md"])
+
+    def test_md_empty_fields(self):
+        data = (
+            "Registrar: \t\r\n"
+            "Registrant:\r\n"
+            "NameServer: \t\r\n"
+            "Domain state: OK\r\n"
+        )
+        entry = WhoisEntry.load("example.md", data)
+        self.assertIsNone(entry.registrar)
+        self.assertIsNone(entry.registrant_name)
+        self.assertIsNone(entry.name_servers)
+        self.assertEqual(entry.status, "OK")
+
+    def test_md_not_found(self):
+        data = "% Whois Server  v3.0.1\n\nNo entries found [ No match for ]\r\n"
+        with self.assertRaises(WhoisDomainNotFoundError):
+            WhoisEntry.load("example.md", data)
 
 
 if __name__ == "__main__":
