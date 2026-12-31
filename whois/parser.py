@@ -1120,23 +1120,26 @@ class WhoisJp(WhoisEntry):
 
     not_found = "No match!!"
     regex: dict[str, str] = {
-        "domain_name": r"^(?:a\. )?\[Domain Name\]\s*(.+)",
+        "domain_name": r"^(?:a\. )?\[Domain Name\][ \t]*(.+)",
         "registrant_org": r"^(?:g\. )?\[(?:Organization|Registrant)\](.+)",
         "creation_date": r"\[(?:Registered Date|Created on)\][ \t]*(.+)",
-        "organization_type": r"^(?:l\. )?\[Organization Type\]\s*(.+)$",
-        "technical_contact_name": r"^(?:n. )?\[(?:Technical Contact)\]\s*(.+)",
-        "administrative_contact_name": r"^(?:m. )?(?:\[Administrative Contact\]\s*(.+)|Contact Information:\s+^\[Name\](.*))",
-        # These don't need the X. at the beginning, I just was too lazy to split the pattern off
-        "administrative_contact_email": r"^(?:X. )?(?:\[Administrative Contact\]\s*(?:.+)|Contact Information:\s+)(?:^\s*.*\s+)*(?:^\[Email\]\s*(.*))",
-        "administrative_contact_phone": r"^(?:X. )?(?:\[Administrative Contact\]\s*(?:.+)|Contact Information:\s+)(?:^\s*.*\s+)*(?:^\[Phone\]\s*(.*))",
-        "administrative_contact_fax": r"^(?:X. )?(?:\[Administrative Contact\]\s*(?:.+)|Contact Information:\s+)(?:^\s*.*\s+)*(?:^\[Fax\]\s*(.*))",
-        "administrative_contact_post_code": r"^(?:X. )?(?:\[Administrative Contact\]\s*(?:.+)|Contact Information:\s+)(?:^\s*.*\s+)*(?:^\[Postal code\]\s*(.*))",
-        "administrative_contact_postal_address": r"^(?:X. )?(?:\[Administrative Contact\]\s*(?:.+)|Contact Information:\s+)(?:^\s*.*\s+)*(?:^\[Postal Address\]\s*(.*))",
-        "expiration_date": r"\[Expires on\]\s*(.+)",
-        "name_servers": r"^(?:p\. )?\[Name Server\]\s*(.+)",  # list
-        "updated_date": r"^\[Last Updated?\]\s?(.+)",
+        "organization_type": r"^(?:l\. )?\[Organization Type\][ \t]*(.+)$",
+        "technical_contact_name": r"^(?:n. )?\[Technical Contact\][ \t]*(.+)",
+        "administrative_contact_name": (
+            r"^(?:m. )?(?:\[Administrative Contact\][ \t]*(.+)|"
+            r"Contact Information:(?:[ \t]*\r?\n)+\[Name\][ \t]*(.*))"
+        ),
+        "administrative_contact_email": r"^\[Email\][ \t]*(.*)",
+        "administrative_contact_phone": r"^\[Phone\][ \t]*(.*)",
+        "administrative_contact_fax": r"^\[Fax\][ \t]*(.*)",
+        "administrative_contact_post_code": r"^\[Postal code\][ \t]*(.*)",
+        # Continuation lines are indented and do not start with a field label.
+        "administrative_contact_postal_address": r"^\[Postal Address\][ \t]*([^\r\n]*(?:\r?\n[ \t]+[^ \t\r\n\[][^\r\n]*)*)",
+        "expiration_date": r"\[Expires on\][ \t]*(.+)",
+        "name_servers": r"^(?:p\. )?\[Name Server\][ \t]*(.+)",  # list
+        "updated_date": r"^\[Last Updated?\][ \t]*(.+)",
         "signing_key": r"^(?:s\. )?\[Signing Key\](.+)$",
-        "status": r"\[(?:State|Status)\]\s*(.+)",  # list
+        "status": r"\[(?:State|Status)\][ \t]*(.+)",  # list
     }
 
     def __init__(self, domain: str, text: str):
@@ -1146,6 +1149,9 @@ class WhoisJp(WhoisEntry):
         super().__init__(domain, text, self.regex)
 
     def _preprocess(self, attr, value):
+        if attr == "administrative_contact_postal_address":
+            return "\n".join(line.strip() for line in value.strip().splitlines())
+
         # handle named timezone.  cast_date can't handle it, since datetime.parse doesn't support the format and
         # strptime doesn't handle custom timezone names.
         value = value.strip()
