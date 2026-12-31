@@ -1150,6 +1150,35 @@ compilation, repackaging, dissemination or other use of this Data is prohibited.
             entry = WhoisEntry.load(domain, data)
             self.assertIsInstance(entry, WhoisSG, domain)
 
+    def test_lt_registrar_and_name_servers(self):
+        sample = Path(__file__).parent / "samples" / "whois" / "google.lt"
+        entry = WhoisEntry.load("google.lt", sample.read_text(encoding="utf-8"))
+        self.assertEqual(entry.registrar, "MarkMonitor, Inc.")
+        self.assertEqual(entry.registrar_url, "http://www.markmonitor.com")
+        self.assertEqual(entry.name_servers, ["ns1.google.com", "ns2.google.com", "ns3.google.com"])
+
+        entry = WhoisEntry.load(
+            "example.lt",
+            "Registrar: \t\r\n"
+            "Registrar website: \t\r\n"
+            "Nameserver: \t\r\n"
+            "Nameserver: ns2.example.lt\t[192.0.2.2]\r\n"
+            "Nameserver: ns1.example.lt 2001:db8::1\r\n",
+        )
+        self.assertIsNone(entry.registrar)
+        self.assertIsNone(entry.registrar_url)
+        self.assertEqual(entry.name_servers, ["ns2.example.lt", "ns1.example.lt"])
+
+        entry = WhoisEntry.load(
+            "example.lt",
+            "Domain nameservers:\n"
+            "ns2.example.lt 192.0.2.2\n"
+            "ns1.example.lt\n"
+            "ns2.example.lt 2001:db8::2\n"
+            "Record maintained by DOMREG\n",
+        )
+        self.assertEqual(entry.name_servers, ["ns1.example.lt", "ns2.example.lt"])
+
     def test_md_sample_contacts_and_name_servers(self):
         samples = Path(__file__).parent / "samples" / "whois"
         point = WhoisEntry.load("point.md", (samples / "point.md").read_text(encoding="utf-8"))

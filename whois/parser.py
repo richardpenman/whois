@@ -700,6 +700,9 @@ class WhoisLt(WhoisEntry):
         "expiration_date": r"Expires:\s?(.+)",
         "creation_date": r"Registered:\s?(.+)",
         "status": r"\nStatus:\s?(.+)",  # list of statuses
+        "registrar": r"^Registrar:[ \t]*(.+)",
+        "registrar_url": r"^Registrar website:[ \t]*(.+)",
+        "name_servers": r"^Nameserver:[ \t]*(\S+)",
     }
 
     def __init__(self, domain: str, text: str):
