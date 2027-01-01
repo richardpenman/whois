@@ -1179,6 +1179,70 @@ compilation, repackaging, dissemination or other use of this Data is prohibited.
         )
         self.assertEqual(entry.name_servers, ["ns1.example.lt", "ns2.example.lt"])
 
+    def test_tw_redacted_contacts(self):
+        for local_name in ("範例股份有限公司", ""):
+            for newline in ("\n", "\r\n"):
+                with self.subTest(local_name=local_name, newline=newline):
+                    data = newline.join((
+                        "Domain Name: example.com.tw",
+                        "   Registrant:",
+                        f"      {local_name}",
+                        "      3 Example Inc.",
+                        "      123@example.com.tw",
+                        "      TW",
+                        "      (Redacted for privacy)",
+                        "",
+                        "   Administrative Contact:",
+                        "      (Redacted for privacy)",
+                        "",
+                        "   Technical Contact:",
+                        "      (Redacted for privacy)",
+                        "",
+                        "   Record expires on 2027-05-31 00:00:00 (UTC+8)",
+                        "",
+                    ))
+                    entry = WhoisEntry.load("example.com.tw", data)
+                    name = local_name or "3 Example Inc."
+                    contacts = {
+                        key: value for key, value in entry.items()
+                        if key.startswith(("registrant_", "admin", "tech"))
+                    }
+                    self.assertEqual(contacts, {
+                        **dict.fromkeys(contacts),
+                        "registrant_name": name,
+                        "registrant_organization": name,
+                        "registrant_email": "123@example.com.tw",
+                        "registrant_country": "TW",
+                    })
+                    self.assertIn("registrant_street", contacts)
+
+    def test_tw_unredacted_contacts(self):
+        sample = Path(__file__).parent / "samples" / "whois" / "google.com.tw"
+        entry = WhoisEntry.load("google.com.tw", sample.read_text(encoding="utf-8"))
+        self.assertEqual(entry.registrant_name, "Google Inc.")
+        self.assertEqual(entry.registrant_street, "1600 Amphitheatre Parkway")
+        self.assertEqual(entry.registrant_city, "Mountain View")
+        self.assertEqual(entry.registrant_country, "US")
+        for email in (entry.registrant_email, entry.admin_email, entry.tech_email):
+            self.assertEqual(email, "dns-admin@google.com")
+
+    def test_tw_contacts_stay_in_their_sections(self):
+        redacted = "      (Redacted for privacy)\n"
+        contact = "      Example Contact  admin@example.com.tw\n"
+        entry = WhoisEntry.load(
+            "example.com.tw",
+            f"   Registrant:\n{redacted}\n   Administrative Contact:\n{contact}",
+        )
+        self.assertIsNone(entry.registrant_email)
+        self.assertEqual(entry.admin_email, "admin@example.com.tw")
+
+        entry = WhoisEntry.load(
+            "example.com.tw",
+            f"   Registrant:\n      Example Inc.\n{contact}\n   Administrative Contact:\n{redacted}",
+        )
+        self.assertEqual(entry.registrant_email, "admin@example.com.tw")
+        self.assertIsNone(entry.admin_email)
+
     def test_md_sample_contacts_and_name_servers(self):
         samples = Path(__file__).parent / "samples" / "whois"
         point = WhoisEntry.load("point.md", (samples / "point.md").read_text(encoding="utf-8"))

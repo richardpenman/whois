@@ -2160,20 +2160,36 @@ class WhoisTw(WhoisEntry):
         "registrant_fax": r"(?<=Registrant:)\s*(?:.*\n){3}\s+(\+*\d.*)",
         "registrant_email": r"(?<=Registrant:)\s*(?:.*\n){1}.*  (.*)",
         "admin": r"(?<=Administrative Contact:\n)\s+(.*)  ",
-        "admin_email": r"(?<=Administrative Contact:)\s*.*  (.*)",
+        "admin_email": r"(?<=Administrative Contact:)\s*.*  (\S+@\S+)",
         "admin_phone": r"(?<=Administrative Contact:\n)\s*(?:.*\n){1}\s+(\+*\d.*)",
         "admin_fax": r"(?<=Administrative Contact:\n)\s*(?:.*\n){2}\s+(\+*\d.*)",
         "tech": r"(?<=Technical Contact:\n)\s+(.*)  ",
-        "tech_email": r"(?<=Technical Contact:)\s*.*  (.*)",
+        "tech_email": r"(?<=Technical Contact:)\s*.*  (\S+@\S+)",
         "tech_phone": r"(?<=Technical Contact:\n)\s*(?:.*\n){1}\s+(\+*\d.*)",
         "tech_fax": r"(?<=Technical Contact:\n)\s*(?:.*\n){2}\s+(\+*\d.*)",
+    }
+
+    # Redacted registrants have one or two names, an email address and a country,
+    # each on its own line, followed by "(Redacted for privacy)".
+    redacted_registrant = r"^ *Registrant:\s*\n(?: {6}\S.*\n){0,4} {6}\(Redacted for privacy\)"
+    redacted_regex: dict[str, str] = {
+        **regex,
+        "registrant_email": r"^ *Registrant:\s*\n(?: {6}\S.*\n){1,2} {6}(\S+@\S+)",
+        "registrant_country": r"^ *Registrant:\s*\n(?: {6}\S.*\n){2,3} {6}([A-Z]{2})\s*\n {6}\(Redacted",
+        # not given, (?!) never matches
+        "registrant_city": r"(?!)",
+        "registrant_street": r"(?!)",
+        "registrant_state_province": r"(?!)",
+        "registrant_phone": r"(?!)",
+        "registrant_fax": r"(?!)",
     }
 
     def __init__(self, domain: str, text: str):
         if "not found." in text or "No Found" in text:
             raise WhoisDomainNotFoundError(text)
         else:
-            WhoisEntry.__init__(self, domain, text, self.regex)
+            redacted = re.search(self.redacted_registrant, text, re.M)
+            WhoisEntry.__init__(self, domain, text, self.redacted_regex if redacted else self.regex)
 
 
 class WhoisTr(WhoisEntry):
