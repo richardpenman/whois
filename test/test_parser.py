@@ -52,6 +52,39 @@ class TestParser(unittest.TestCase):
             w["technical_contact_address"], "Block 1: #02-03, Singapore"
         )
 
+    def test_be_name_servers(self):
+        data = (
+            "Domain:\texample.be\n"
+            "Status:\tNOT AVAILABLE\n"
+            "Registered:\tTue Dec 12 2000\n"
+            "\n"
+            "Nameservers:\n"
+            "%s"
+            "\n"
+            "Keys:\n"
+            "\n"
+            "Flags:\n"
+            "\tclientTransferProhibited\n"
+        )
+        cases = [
+            (
+                "\tns-123.awsdns-15.com\n\tns-1612.awsdns-09.co.uk\n",
+                ["ns-123.awsdns-15.com", "ns-1612.awsdns-09.co.uk"],
+            ),
+            (
+                "\tns1.example.be (192.0.2.1)\n"
+                "\tns1.example.be (2001:db8::1)\n"
+                "\tns2.example.net\n",
+                ["ns1.example.be", "ns2.example.net"],
+            ),
+            ("\tns1.example.net\n", "ns1.example.net"),
+            ("", None),
+        ]
+        for block, expected in cases:
+            w = WhoisEntry.load("example.be", data % block)
+            self.assertEqual(w.name_servers, expected)
+            self.assertEqual(w.domain_name, "example.be")
+
     def test_cast_date(self):
         dates = [
             "14-apr-2008",
