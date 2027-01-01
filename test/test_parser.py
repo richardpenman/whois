@@ -1243,6 +1243,35 @@ compilation, repackaging, dissemination or other use of this Data is prohibited.
         self.assertEqual(entry.registrant_email, "admin@example.com.tw")
         self.assertIsNone(entry.admin_email)
 
+    def test_tw_name_servers(self):
+        sample = Path(__file__).parent / "samples" / "whois" / "google.com.tw"
+        entry = WhoisEntry.load("google.com.tw", sample.read_text(encoding="utf-8"))
+        self.assertEqual(
+            entry.name_servers,
+            ["ns1.google.com", "ns2.google.com", "ns3.google.com", "ns4.google.com"],
+        )
+
+        cases = (
+            (["ns2.example.tw      192.0.2.2 ", "ns1.example.tw   "], ["ns2.example.tw", "ns1.example.tw"]),
+            (["ns1.example.tw 192.0.2.1", "ns1.example.tw 2001:db8::1"], "ns1.example.tw"),
+            (["ns1.example.tw"], "ns1.example.tw"),
+            ([], None),
+        )
+        for servers, expected in cases:
+            for newline in ("\n", "\r\n"):
+                with self.subTest(servers=servers, newline=newline):
+                    data = newline.join((
+                        "Domain Name: example.tw",
+                        "   Domain servers in listed order:",
+                        *(f"      {server}" for server in servers),
+                        "",
+                        "Registration Service Provider: Example",
+                        "",
+                    ))
+                    entry = WhoisEntry.load("example.tw", data)
+                    self.assertEqual(entry.name_servers, expected)
+                    self.assertEqual(entry.registrar, "Example")
+
     def test_md_sample_contacts_and_name_servers(self):
         samples = Path(__file__).parent / "samples" / "whois"
         point = WhoisEntry.load("point.md", (samples / "point.md").read_text(encoding="utf-8"))
