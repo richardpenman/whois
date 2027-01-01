@@ -1272,6 +1272,45 @@ compilation, repackaging, dissemination or other use of this Data is prohibited.
         with self.assertRaises(WhoisDomainNotFoundError):
             WhoisEntry.load("example.md", data)
 
+    def test_bg_domain_name_name_servers_and_dnssec(self):
+        sample = Path(__file__).parent / "samples" / "whois" / "register.bg"
+        entry = WhoisEntry.load("register.bg", sample.read_text(encoding="utf-8"))
+        self.assertEqual(entry.domain_name, "register.bg")
+        self.assertEqual(entry.name_servers, [
+            "ns.digsys.bg", "ns2.digsys.bg", "ns.register.bg",
+            "ns2.register.bg", "ns3.register.bg", "ns4.register.bg",
+        ])
+        self.assertEqual(entry.dnssec, "active")
+
+        for newline in ("\n", "\r\n", "<br>"):
+            with self.subTest(newline=newline):
+                data = newline.join((
+                    "DOMAIN NAME: тест.bg (xn--e1aybc.bg)  ",
+                    "NAME SERVER INFORMATION: \t",
+                    "ns.example.bg 192.0.2.1 2001:db8::1 ",
+                    "NS.EXAMPLE.BG 192.0.2.2",
+                    " \t",
+                    "ns.outside.bg",
+                    "DNSSEC: inactive \t",
+                ))
+                entry = WhoisEntry.load("xn--e1aybc.bg", data)
+                self.assertEqual(entry.domain_name, "тест.bg")
+                self.assertEqual(entry.name_servers, "ns.example.bg")
+                self.assertEqual(entry.dnssec, "inactive")
+
+                data = newline.join((
+                    "DOMAIN NAME: abv.bg",
+                    "Remarks: DNSSEC: active",
+                    "NAME SERVER INFORMATION:",
+                    "registration status: Registered",
+                    "DNSSEC: \t",
+                    "According to the registry",
+                ))
+                entry = WhoisEntry.load("abv.bg", data)
+                self.assertEqual(entry.domain_name, "abv.bg")
+                self.assertIsNone(entry.name_servers)
+                self.assertIsNone(entry.dnssec)
+
 
 if __name__ == "__main__":
     unittest.main()
