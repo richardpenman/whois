@@ -1382,8 +1382,9 @@ class WhoisBg(WhoisEntry):
     """Whois parser for .bg domains"""
 
     regex: dict[str, str] = {
-        "domain_name": r"DOMAIN NAME: *(.+)\n",
+        "domain_name": r"^DOMAIN NAME:[ \t]*([^\s(]+)",
         "status": r"registration status: s*(.+)",
+        "dnssec": r"^DNSSEC:([^\r\n]*)",
     }
     dayfirst = True
 
@@ -1392,6 +1393,20 @@ class WhoisBg(WhoisEntry):
             raise WhoisDomainNotFoundError(text)
         else:
             WhoisEntry.__init__(self, domain, text, self.regex)
+
+        # one host name per line, which can be followed by its IP addresses
+        match = re.search(
+            r"^NAME SERVER INFORMATION:[ \t]*\r?\n((?:[^\s:.]+\.[^\s:]+(?:[ \t].*)?(?:\r?\n|\Z))*)",
+            self.text,
+            re.M,
+        )
+        hosts: dict[str, str] = {}
+        for line in match.group(1).splitlines() if match else []:
+            host = line.split()[0]
+            hosts.setdefault(host.lower(), host)
+        if hosts:
+            name_servers = list(hosts.values())
+            self["name_servers"] = name_servers if len(name_servers) > 1 else name_servers[0]
 
 
 class WhoisDe(WhoisEntry):
