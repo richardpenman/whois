@@ -2146,8 +2146,8 @@ class WhoisTw(WhoisEntry):
         "domain_name": r"Domain Name: *(.+)",
         "creation_date": r"Record created on (.+) ",
         "expiration_date": r"Record expires on (.+) ",
-        # servers in one string sep by \n
-        "name_servers": r"Domain servers in listed order:((?:\s.+)*)",
+        # the whole indented block, split into host names in __init__
+        "name_servers": r"Domain servers in listed order:[ \t]*((?:\r?\n[ \t]+\S.*)*)",
         "registrar": r"Registration Service Provider: *(.+)",
         "registrar_url": r"Registration Service URL: *(.+)",
         "registrant_name": r"(?<=Registrant:)\s+(.*)",
@@ -2190,6 +2190,12 @@ class WhoisTw(WhoisEntry):
         else:
             redacted = re.search(self.redacted_registrant, text, re.M)
             WhoisEntry.__init__(self, domain, text, self.redacted_regex if redacted else self.regex)
+
+        if self.get("name_servers"):
+            # each line is a host name, which can be followed by its IP address
+            hosts = [line.split()[0] for line in self["name_servers"].splitlines()]
+            hosts = list(dict.fromkeys(hosts))
+            self["name_servers"] = hosts if len(hosts) > 1 else hosts[0]
 
 
 class WhoisTr(WhoisEntry):
