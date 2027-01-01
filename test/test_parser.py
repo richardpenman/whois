@@ -9,7 +9,11 @@ from pathlib import Path
 
 from dateutil.tz import tzoffset
 
-from whois.exceptions import WhoisDomainNotFoundError, WhoisUnknownDateFormatError
+from whois.exceptions import (
+    WhoisDomainNotFoundError,
+    WhoisQuotaExceededError,
+    WhoisUnknownDateFormatError,
+)
 from whois.parser import (
     WhoisCa,
     WhoisSG,
@@ -1339,6 +1343,15 @@ compilation, repackaging, dissemination or other use of this Data is prohibited.
                 self.assertEqual(entry.domain_name, "abv.bg")
                 self.assertIsNone(entry.name_servers)
                 self.assertIsNone(entry.dnssec)
+
+    def test_bg_quota_exceeded(self):
+        reply = "Query limit exceeded, try again later.\n"
+        for prefix in ("", "% WHOIS lookup\n% Server: whois.register.bg\n\n"):
+            with self.subTest(prefix=prefix):
+                text = prefix + reply
+                with self.assertRaises(WhoisQuotaExceededError) as raised:
+                    WhoisEntry.load("dnes.bg", text)
+                self.assertEqual(raised.exception.args, (text,))
 
 
 if __name__ == "__main__":
