@@ -1481,7 +1481,8 @@ class WhoisBe(WhoisEntry):
         "fax": r"Fax: *(.+)",
         "email": r"Email: *(.+)",
         "creation_date": r"Registered: *(.+)",
-        "name_servers": r"Nameservers:\s((?:\s+?[\w.]+\s)*)",  # list of name servers
+        # the whole indented block, split into host names in __init__
+        "name_servers": r"Nameservers:[ \t]*((?:\r?\n[ \t]+\S.*)*)",
     }
 
     def __init__(self, domain: str, text: str):
@@ -1489,6 +1490,11 @@ class WhoisBe(WhoisEntry):
             raise WhoisDomainNotFoundError(text)
         else:
             WhoisEntry.__init__(self, domain, text, self.regex)
+        if self.get("name_servers"):
+            # each line is a host name, which can be followed by its IP address
+            hosts = [line.split()[0] for line in self["name_servers"].splitlines()]
+            hosts = list(dict.fromkeys(hosts))
+            self["name_servers"] = hosts if len(hosts) > 1 else hosts[0]
 
 
 class WhoisInfo(WhoisEntry):
