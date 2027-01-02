@@ -164,6 +164,36 @@ class TestParser(unittest.TestCase):
                 expected = expected_results.get(key)
                 self.assertEqual(expected, result, '{}: {} != {} for {}'.format(key, expected, result, domain))
 
+    def test_kz_crlf_and_contact_fields(self):
+        data = (
+            "Whois Server for the .kz and .xn--80ao21a top level domains.\r\n"
+            "    serverHold - registry notice\r\n"
+            "Domain Name............: example.kz\r\n"
+            "Name...................: Example - Company\r\n"
+            "  Street Address.......: Main Street - Suite 2\r\n"
+            "    clientSupport - Suite 2\r\n"
+            "Domain status..........: clientTransferProhibited - Transfer of the domain is\r\n"
+            "                         prohibited by the registrar.\r\n"
+            "                         clientRenewProhibited - Auto-renewal of the domain is\r\n"
+            "                         prohibited by the registrar.\r\n"
+            "                         CLIENTRENEWPROHIBITED - Auto-renewal is prohibited.\r\n"
+            "  \r\n"
+            "    serverSupport - Suite 3\r\n"
+            "Registrar created......: KAZNIC\r\n"
+            "Current Registrar......: ICPS\r\n"
+            "Expiration date........: 2031-01-01 18:59:59 (GMT+0:00)\r\n"
+        )
+        entry = WhoisEntry.load("example.kz", data)
+        self.assertEqual(
+            entry.status, ["clientTransferProhibited", "clientRenewProhibited"]
+        )
+        self.assertEqual(entry.registrar_created, "KAZNIC")
+        self.assertEqual(entry.registrar, "ICPS")
+        self.assertEqual(
+            entry.expiration_date,
+            datetime.datetime(2031, 1, 1, 18, 59, 59, tzinfo=utc),
+        )
+
     def test_jp_empty_postal_fields_and_repeated_contacts(self):
         data = (
             "[Domain Name] EXAMPLE.JP\r\n"

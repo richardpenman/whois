@@ -3293,12 +3293,12 @@ class WhoisKZ(WhoisEntry):
 
     regex: dict[str, str] = {
         "domain_name": r"Domain Name............: *(.+)",
-        "registrar_created": r"Registr?ar Created: *(.+)",
-        "registrar": r"Current Registr?ar: *(.+)",
-        "creation_date": r"Domain created: *(.+)",
-        "updated_date": r"Last modified : *(.+)",
+        "registrar_created": r"^Registr?ar created[. \t]*:[ \t]*([^\r\n]+)",
+        "registrar": r"^Current Registr?ar[. \t]*:[ \t]*([^\r\n]+)",
+        "creation_date": r"^Domain created[. \t]*:[ \t]*([^\r\n]+)",
+        "updated_date": r"^Last modified[. \t]*:[ \t]*([^\r\n]+)",
+        "expiration_date": r"^Expiration date[. \t]*:[ \t]*([^\r\n]+)",
         "name_servers": r"server.*: *(.+)",  # list of name servers
-        "status": r" (.+?) -",  # list of statuses
         "emails": EMAIL_REGEX,  # list of email addresses
         "org": r"Organization Name.*: *(.+)",
     }
@@ -3308,6 +3308,27 @@ class WhoisKZ(WhoisEntry):
             raise WhoisDomainNotFoundError(text)
         else:
             WhoisEntry.__init__(self, domain, text, self.regex)
+            self["status"] = self._parse_status()
+
+    def _parse_status(self) -> Union[str, list[str], None]:
+        # one status on the label's line, more of them on the indented lines below
+        block = re.search(
+            r"^Domain status[. \t]*:.*(?:\n[ \t]+\S.*)*", self.text, re.IGNORECASE | re.M
+        )
+        if block is None:
+            return None
+        found = re.findall(
+            r"^(?:Domain status[. \t]*:)?[ \t]*([a-z]+)[ \t]+-",
+            block.group(),
+            re.IGNORECASE | re.M,
+        )
+        unique: dict[str, str] = {}
+        for status in found:
+            unique.setdefault(status.lower(), status)
+        statuses = list(unique.values())
+        if len(statuses) == 1:
+            return statuses[0]
+        return statuses or None
 
 
 class WhoisIR(WhoisEntry):
