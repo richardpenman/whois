@@ -14,7 +14,11 @@ from typing import Any, Callable, Optional, Union
 import dateutil.parser as dp
 from dateutil.utils import default_tzinfo
 
-from .exceptions import WhoisDomainNotFoundError, WhoisUnknownDateFormatError
+from .exceptions import (
+    WhoisDomainNotFoundError,
+    WhoisQuotaExceededError,
+    WhoisUnknownDateFormatError,
+)
 from .time_zones import tz_data
 
 EMAIL_REGEX: str = (
@@ -1391,6 +1395,8 @@ class WhoisBg(WhoisEntry):
     def __init__(self, domain: str, text: str):
         if "does not exist in database!" in text or "registration status: available" in text:
             raise WhoisDomainNotFoundError(text)
+        elif "Query limit exceeded, try again later." in text.splitlines():
+            raise WhoisQuotaExceededError(text)
         else:
             WhoisEntry.__init__(self, domain, text, self.regex)
 
